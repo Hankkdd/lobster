@@ -151,14 +151,7 @@
       "guilds": {
         "<discord guild id>": {
           "requireMention": true,
-          "users": ["<discord user id>"],
-          "channels": {
-            "<discord channel id>": {
-              "enabled": true,
-              "requireMention": true,
-              "users": ["<discord user id>"]
-            }
-          }
+          "users": ["<discord user id>"]
         }
       },
       "allowBots": "mentions",
