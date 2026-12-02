@@ -1,13 +1,14 @@
 # 龍蝦（OpenClaw），跑在 GB10 上。
 # 改自 OpenClaw v2026.11.2 官方 docker-compose.yml，差異：
 # - 固定映像版本，不追 latest
-# - 只對 127.0.0.1 開放 Control UI，不開 bridge / msteams port
+# - Control UI 只開在 BIND_IP（預設 127.0.0.1，可設成 Tailscale IP），不開 bridge / msteams port
 # - state / workspace 用本目錄的 bind mount，容器以宿主機使用者的 uid 執行
 # - web_search 走 Codex 託管搜尋（訂閱額度）；SearXNG 試過，公開搜尋引擎全被擋
+# - 用 -browser 變體：內含 Chromium，給帝皇的 browser 工具用（查 Threads 等要捲動的網頁）
 
 services:
   openclaw-gateway:
-    image: ${OPENCLAW_IMAGE:-ghcr.io/openclaw/openclaw:2026.11.2}
+    image: ${OPENCLAW_IMAGE:-ghcr.io/openclaw/openclaw:2026.11.2-browser}
     # 用宿主機使用者的 uid 跑，state/ 裡的檔案才改得動。
     # 映像預設 uid 1000 不一定是你，填 `id -u` 的結果。
     user: "1002:1002"
@@ -34,14 +35,18 @@ services:
       # 第三個 agent 的工作區（選用；不需要就把這兩行刪掉）
       - ./workspace-family:/home/node/.openclaw/workspace-family
       - ./auth-secrets:/home/node/.config/openclaw
-      - ./cache:/home/node/.cache
+      # 只掛 cache 底下的子目錄：整個 /home/node/.cache 蓋掉的話，
+      # 映像裡 ~/.cache/ms-playwright 的 Chromium 會被遮住
+      - ./cache/npm:/home/node/.cache/npm
+      - ./cache/openclaw:/home/node/.cache/openclaw
     cap_drop:
       - NET_RAW
       - NET_ADMIN
     security_opt:
       - no-new-privileges:true
     ports:
-      - "127.0.0.1:${OPENCLAW_GATEWAY_PORT:-18789}:18789"
+      # 預設只開本機；.env 設 BIND_IP=<Tailscale IP> 就能從 tailnet 上的電腦開控制台
+      - "${BIND_IP:-127.0.0.1}:${OPENCLAW_GATEWAY_PORT:-18789}:18789"
     init: true
     restart: unless-stopped
     command: ["node", "dist/index.js", "gateway", "--bind", "lan", "--port", "18789"]
@@ -53,7 +58,7 @@ services:
       start_period: 20s
 
   openclaw-cli:
-    image: ${OPENCLAW_IMAGE:-ghcr.io/openclaw/openclaw:2026.11.2}
+    image: ${OPENCLAW_IMAGE:-ghcr.io/openclaw/openclaw:2026.11.2-browser}
     user: "1002:1002"
     network_mode: "service:openclaw-gateway"
     env_file:
@@ -81,7 +86,8 @@ services:
       - ./state:/home/node/.openclaw
       - ./workspace:/home/node/.openclaw/workspace
       - ./auth-secrets:/home/node/.config/openclaw
-      - ./cache:/home/node/.cache
+      - ./cache/npm:/home/node/.cache/npm
+      - ./cache/openclaw:/home/node/.cache/openclaw
     stdin_open: true
     tty: true
     init: true

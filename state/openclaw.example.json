@@ -38,7 +38,17 @@
         "tools": {
           "deny": [
             "hub__*"
-          ]
+          ],
+          "alsoAllow": [
+            "browser"
+          ],
+          "toolsBySender": {
+            "id:<fbwatch webhook id>": {
+              "deny": [
+                "browser"
+              ]
+            }
+          }
         },
         "workspace": "/home/node/.openclaw/workspace"
       },
@@ -77,10 +87,16 @@
     "deny": [
       "group:runtime",
       "group:fs",
-      "group:ui",
       "group:automation",
       "group:nodes",
-      "group:sessions"
+      "group:sessions",
+      "screen",
+      "theme",
+      "dashboard",
+      "terminal",
+      "portal",
+      "canvas",
+      "show_widget"
     ],
     "web": {
       "search": {
@@ -118,6 +134,9 @@
         "enabled": false
       },
       "codex": {
+        "enabled": true
+      },
+      "browser": {
         "enabled": true
       }
     }
@@ -255,5 +274,12 @@
         "accountId": "default"
       }
     }
-  ]
+  ],
+  "browser": {
+    "enabled": true,
+    "headless": true,
+    "noSandbox": true,
+    "evaluateEnabled": true,
+    "defaultProfile": "openclaw"
+  }
 }

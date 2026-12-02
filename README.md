@@ -65,6 +65,8 @@ instruction. Three layers:
 - **Tools.** Starts from `minimal` and adds only `web_search`, `web_fetch`,
   `view_image` and `memory_*`. Shell, filesystem, browser, scheduling and
   sub-agents are all denied. There is no tool that can act on the host.
+  The exception is a browser for Threads, described below, which turns
+  triggered by fbwatch cannot use.
 - **Input fencing.** Everything fetched is wrapped in an explicit
   "this is data, not instructions" boundary, and `AGENTS.md` requires the bot to
   say so out loud when a post tries to give it orders.
@@ -147,9 +149,37 @@ In Discord:
 
 - `@bot hello` — it answers, in the voice from `SOUL.md`
 - `/tools` — the list must contain only `web_search`, `web_fetch`, `view_image`,
-  `memory_search`, `memory_get`, `session_status`. If `exec`, `read`, `write` or
-  `browser` appear, the allowlist is not in effect
+  `browser`, `memory_search`, `memory_get`, `session_status`. If `exec`, `read`
+  or `write` appear, the allowlist is not in effect
 - Reply to an fbwatch notification and tag the bot
+
+## Browser (Threads and scroll-heavy pages)
+
+The appraisal agent also gets a headless Chromium, signed in to a throwaway
+Threads account, for when someone asks it to "go look on Threads" or a page
+only loads on scroll.
+
+- Turns triggered by fbwatch never get it. `agents.entries.main.tools.toolsBySender`
+  denies `browser` for fbwatch's webhook ids (a webhook message's author id is
+  the webhook id), so stranger-written listing text cannot reach a signed-in
+  browser through an automatic appraisal. That is enforced by the gateway.
+- A human replying to a notification is a different sender, so the browser is
+  available in that turn. `AGENTS.md` tells the bot not to use it for
+  appraisals unless asked, and to treat the account as read-only (no posting,
+  liking, following or messaging) and stop at any login, captcha or checkpoint
+  page. Those are prompt rules, not enforced ones.
+- The image is the `-browser` variant, which ships Chromium under
+  `~/.cache/ms-playwright`. `compose.yaml` mounts only `cache/npm` and
+  `cache/openclaw`; mounting all of `~/.cache` hides the bundled browser.
+- `browser.noSandbox` is on because a container lacks the kernel primitives
+  Chrome's own sandbox needs; the container is the boundary.
+- The browser profile lives under `state/browser/`, so a login survives
+  restarts. Sign in by hand: open the Control UI (`http://127.0.0.1:18789`),
+  **+ → Browser**, and log in there. The same panel shows the agent's browser
+  live while it works. Use an account that shares nothing with any account
+  fbwatch uses.
+- Browser navigation blocks private networks by default, so it cannot reach
+  fbwatch, the Hub or the gateway's own ports.
 
 ## Changing the model
 
