@@ -40,6 +40,10 @@
             "hub__*"
           ],
           "alsoAllow": [
+            "web_search",
+            "web_fetch",
+            "view_image",
+            "fbwatch__*",
             "browser"
           ],
           "toolsBySender": {
@@ -210,7 +214,7 @@
           "Authorization": "Bearer ${FBWATCH_MCP_TOKEN}"
         },
         "connectionTimeoutMs": 5000,
-        "requestTimeoutMs": 30000
+        "requestTimeoutMs": 60000
       },
       "hub": {
         "url": "http://hub-mcp:8080/mcp",

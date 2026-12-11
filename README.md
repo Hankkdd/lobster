@@ -148,10 +148,25 @@ docker compose logs -f openclaw-gateway
 In Discord:
 
 - `@bot hello` — it answers, in the voice from `SOUL.md`
-- `/tools` — the list must contain only `web_search`, `web_fetch`, `view_image`,
-  `browser`, `memory_search`, `memory_get`, `session_status`. If `exec`, `read`
-  or `write` appear, the allowlist is not in effect
 - Reply to an fbwatch notification and tag the bot
+- Let one fbwatch notification that tags the bot through
+
+Then check the tools the gateway actually handed the model in those turns:
+
+```bash
+python3 scripts/check-tools.py
+```
+
+It compares each turn since `state/openclaw.json` last changed against
+`scripts/expected-tools.json` and fails on a missing or an extra tool, with a
+separate expected set for fbwatch's webhook turns (no `browser`). Run it after
+every config change, not only the first setup. A bot that lost its tools still
+answers in character and only mentions in passing that it "could not look that
+up", so reading the reply is not a test. `--history` lists every change in the
+tool set over time.
+
+A per-agent `tools.alsoAllow` replaces the global `tools.alsoAllow` instead of
+adding to it, so an agent entry that adds one tool must repeat the global list.
 
 ## Browser (Threads and scroll-heavy pages)
 

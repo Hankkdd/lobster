@@ -1,0 +1,28 @@
+{
+  "_comment": "Exact tool set each agent should be handed per turn. check-tools.py compares the gateway's recorded tool list against this; both missing and extra tools fail. 'fbwatch' applies to turns whose sender is listed in that agent's toolsBySender, 'default' to everyone else.",
+  "main": {
+    "default": [
+      "browser",
+      "fbwatch__comments",
+      "fbwatch__fx",
+      "fbwatch__listing",
+      "fbwatch__market",
+      "fbwatch__shop",
+      "fbwatch__video",
+      "view_image",
+      "web_fetch",
+      "web_search"
+    ],
+    "fbwatch": [
+      "fbwatch__comments",
+      "fbwatch__fx",
+      "fbwatch__listing",
+      "fbwatch__market",
+      "fbwatch__shop",
+      "fbwatch__video",
+      "view_image",
+      "web_fetch",
+      "web_search"
+    ]
+  }
+}
